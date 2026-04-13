@@ -11,3 +11,5 @@ API REST simples para gerenciamento de filmes.
 ```bash
 npm install
 node index.js
+
+aluno e autor: mateus augusto xavier pinheiro
