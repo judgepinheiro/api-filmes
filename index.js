@@ -1,9 +1,10 @@
 const express = require('express');
 const app = express();
 
+// Permite receber JSON no body das requisições
 app.use(express.json());
 
-
+// "Banco de dados" em memória (lista inicial com 10 filmes)
 let filmes = [
     { id: 1, titulo: "Interestelar", diretor: "Nolan", ano: 2014 },
     { id: 2, titulo: "Matrix", diretor: "Wachowski", ano: 1999 },
@@ -17,7 +18,7 @@ let filmes = [
     { id: 10, titulo: "Shrek", diretor: "DreamWorks", ano: 2001 }
 ];
 
-
+// Função para validar os dados do filme
 function validarFilme(filme) {
     if (!filme.titulo) return "Título obrigatório";
     if (!filme.diretor) return "Diretor obrigatório";
@@ -25,65 +26,84 @@ function validarFilme(filme) {
     return null;
 }
 
+// ================= ROTAS =================
+
+// GET - Lista todos os filmes
 app.get('/filmes', (req, res) => {
     res.status(200).json(filmes);
 });
 
-
+// GET - Busca um filme pelo ID
 app.get('/filmes/:id', (req, res) => {
     const filme = filmes.find(f => f.id == req.params.id);
 
+    // Se não encontrar, retorna erro 404
     if (!filme) {
         return res.status(404).json({ erro: "Filme não encontrado" });
     }
 
-    res.json(filme);
+    res.status(200).json(filme);
 });
 
-// POST
+// POST - Cria um novo filme
 app.post('/filmes', (req, res) => {
+    // Valida os dados recebidos
     const erro = validarFilme(req.body);
-    if (erro) return res.status(400).json({ erro });
 
-    const novo = {
+    if (erro) {
+        return res.status(400).json({ erro });
+    }
+
+    // Cria novo filme
+    const novoFilme = {
         id: filmes.length + 1,
         ...req.body
     };
 
-    filmes.push(novo);
+    filmes.push(novoFilme);
 
-    res.status(201).json(novo);
+    // Retorna 201 (criado)
+    res.status(201).json(novoFilme);
 });
 
-// PUT
+// PUT - Atualiza um filme existente
 app.put('/filmes/:id', (req, res) => {
     const filme = filmes.find(f => f.id == req.params.id);
-    if (!filme) return res.status(404).json({ erro: "Não encontrado" });
 
+    // Se não encontrar, retorna erro
+    if (!filme) {
+        return res.status(404).json({ erro: "Filme não encontrado" });
+    }
+
+    // Valida os dados
     const erro = validarFilme(req.body);
-    if (erro) return res.status(400).json({ erro });
+    if (erro) {
+        return res.status(400).json({ erro });
+    }
 
+    // Atualiza os dados
     filme.titulo = req.body.titulo;
     filme.diretor = req.body.diretor;
     filme.ano = req.body.ano;
 
-    res.json(filme);
+    res.status(200).json(filme);
 });
 
-// DELETE
+// DELETE - Remove um filme
 app.delete('/filmes/:id', (req, res) => {
     const index = filmes.findIndex(f => f.id == req.params.id);
 
+    // Se não encontrar, retorna erro
     if (index === -1) {
-        return res.status(404).json({ erro: "Não encontrado" });
+        return res.status(404).json({ erro: "Filme não encontrado" });
     }
 
     filmes.splice(index, 1);
 
-    res.json({ mensagem: "Removido com sucesso" });
+    res.status(200).json({ mensagem: "Filme removido com sucesso" });
 });
 
-// SERVIDOR
+// Inicia o servidor
 app.listen(3000, () => {
-    console.log("Rodando em http://localhost:3000");
+    console.log("Servidor rodando em http://localhost:3000");
 });
